@@ -1,3 +1,4 @@
 {
-    "cmake.sourceDirectory": "C:/Program1/walker_app/linux"
+    "cmake.sourceDirectory": "C:/Program1/walker_app/linux",
+    "java.configuration.updateBuildConfiguration": "interactive"
 }

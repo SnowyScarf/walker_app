@@ -12,29 +12,16 @@ class LoginScreen extends StatefulWidget {
 }
 
 class _LoginScreenState extends State<LoginScreen> {
-  @override
-  void initState() {
-    super.initState();
-    // Listen for auth changes to navigate
-    Provider.of<AuthProvider>(context, listen: false)
-        .addListener(_onAuthChanged);
-  }
-
-  void _onAuthChanged() {
-    // We only care about listen: false here, as we're in a method
-    final auth = Provider.of<AuthProvider>(context, listen: false);
-    if (auth.user != null) {
-      // User just logged in, go to home
-      Navigator.of(context).pushReplacementNamed(Routes.home);
-    }
-  }
+  final _nameController = TextEditingController();
 
   @override
   void dispose() {
-    // Clean up the listener
-    Provider.of<AuthProvider>(context, listen: false)
-        .removeListener(_onAuthChanged);
+    _nameController.dispose();
     super.dispose();
+  }
+  @override
+  void initState() {
+    super.initState();
   }
 
   @override
@@ -43,22 +30,49 @@ class _LoginScreenState extends State<LoginScreen> {
       appBar: AppBar(
         title: const Text('Login'),
       ),
-      body: Center(
-        // Consumer still handles rebuilding the button
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
         child: Consumer<AuthProvider>(
           builder: (context, auth, child) {
-            // Show loading spinner if auth is in progress
             if (auth.loading) {
-              return const CircularProgressIndicator();
+              return const Center(child: CircularProgressIndicator());
             }
 
-            // Show sign-in button
-            return ElevatedButton(
-              onPressed: () {
-                // Call the provider method
-                auth.signInAnonymously();
-              },
-              child: const Text('Sign In Anonymously'),
+            return Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                TextField(
+                  controller: _nameController,
+                  decoration: const InputDecoration(
+                    labelText: 'Display name (optional)',
+                  ),
+                ),
+                const SizedBox(height: 12),
+                ElevatedButton(
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    final name = _nameController.text.trim();
+                    if (name.isEmpty) {
+                      await auth.signInAnonymously();
+                    } else {
+                      await auth.signInWithDisplayName(name);
+                    }
+                    if (!mounted) return;
+                    navigator.pushReplacementNamed(Routes.home);
+                  },
+                  child: const Text('Sign In'),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () async {
+                    final navigator = Navigator.of(context);
+                    await auth.signInAnonymously();
+                    if (!mounted) return;
+                    navigator.pushReplacementNamed(Routes.home);
+                  },
+                  child: const Text('Sign in anonymously'),
+                ),
+              ],
             );
           },
         ),

@@ -1,18 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'package:provider/provider.dart';
 import 'package:walker_app/providers/auth_provider.dart';
+import 'package:walker_app/providers/theme_provider.dart';
 import 'package:walker_app/routes.dart';
 
-Future<void> main() async {
+void main() {
   WidgetsFlutterBinding.ensureInitialized();
-  try {
-    await Firebase.initializeApp();
-    print("✅ Firebase initialized");
-  } catch (e) {
-    print("❌ Firebase init failed: $e");
-  }
-
   runApp(const MyApp());
 }
 
@@ -25,18 +18,22 @@ class MyApp extends StatelessWidget {
       providers: [
         // Provides authentication state to the entire app
         ChangeNotifierProvider(create: (_) => AuthProvider()),
+        ChangeNotifierProvider(create: (_) => ThemeProvider()),
       ],
-      child: MaterialApp(
-        title: 'Walker App',
-        theme: ThemeData(
-          primarySwatch: Colors.blue,
-          useMaterial3: true,
-        ),
-        // Start at the splash screen
-        initialRoute: '/splash',
-        // Let the router handle all navigation
-        onGenerateRoute: generateRoute,
-      ),
+      child: Consumer<ThemeProvider>(builder: (context, theme, _) {
+        return MaterialApp(
+          title: 'Walker App',
+          theme: ThemeData(
+            primarySwatch: Colors.blue,
+            useMaterial3: true,
+            brightness: theme.isDark ? Brightness.dark : Brightness.light,
+          ),
+          // Start at the splash screen
+          initialRoute: '/splash',
+          // Let the router handle all navigation
+          onGenerateRoute: generateRoute,
+        );
+      }),
     );
   }
 }

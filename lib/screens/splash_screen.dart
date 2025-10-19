@@ -31,10 +31,17 @@ class _SplashScreenState extends State<SplashScreen> {
     if (!mounted) return;
 
     _hasNavigated = true;
-    final authProvider = Provider.of<AuthProvider>(context, listen: false);
+    AuthProvider? authProvider;
+    try {
+      // Try to read the provider; in tests there may be no provider registered.
+      authProvider = Provider.of<AuthProvider>(context, listen: false);
+    } catch (_) {
+      // If provider is not found, treat as unauthenticated for navigation purposes.
+      authProvider = null;
+    }
 
     // Use pushReplacementNamed for cleaner navigation
-    final route = authProvider.user != null ? Routes.home : Routes.login;
+    final route = (authProvider?.user != null) ? Routes.home : Routes.login;
     
     if (mounted) {
       Navigator.of(context).pushReplacementNamed(route);

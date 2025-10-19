@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flutter/services.dart';
 import 'package:walker_app/providers/auth_provider.dart';
 import 'package:walker_app/routes.dart';
+import 'package:walker_app/widgets/avatar.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,6 +14,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   bool _isNavigating = false;
+  AuthProvider? _authRef;
 
   @override
   void initState() {
@@ -19,8 +22,8 @@ class _HomeScreenState extends State<HomeScreen> {
     // Defer listener setup to after first frame
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
-        Provider.of<AuthProvider>(context, listen: false)
-            .addListener(_onAuthChanged);
+        _authRef = Provider.of<AuthProvider>(context, listen: false);
+        _authRef?.addListener(_onAuthChanged);
       }
     });
   }
@@ -43,8 +46,8 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   void dispose() {
-    Provider.of<AuthProvider>(context, listen: false)
-        .removeListener(_onAuthChanged);
+    // Use stored reference to avoid looking up ancestors during dispose.
+    _authRef?.removeListener(_onAuthChanged);
     super.dispose();
   }
 
@@ -60,10 +63,35 @@ class _HomeScreenState extends State<HomeScreen> {
           );
         }
 
+        final displayName = Provider.of<AuthProvider>(context).displayName;
         return Scaffold(
           appBar: AppBar(
             title: const Text('Home'),
             actions: [
+              IconButton(
+                icon: const Icon(Icons.settings),
+                onPressed: () {
+                  Navigator.of(context).pushNamed(Routes.settings);
+                },
+              ),
+              IconButton(
+                icon: const Icon(Icons.person),
+                onPressed: () {
+                  Navigator.of(context).pushNamed(Routes.profile);
+                },
+              ),
+              IconButton(
+                icon: const Icon(Icons.copy),
+                tooltip: 'Copy UID',
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await Clipboard.setData(ClipboardData(text: uid));
+                  if (!mounted) return;
+                  messenger.showSnackBar(
+                    const SnackBar(content: Text('UID copied to clipboard')),
+                  );
+                },
+              ),
               IconButton(
                 icon: const Icon(Icons.logout),
                 onPressed: () {
@@ -73,7 +101,35 @@ class _HomeScreenState extends State<HomeScreen> {
             ],
           ),
           body: Center(
-            child: Text('Welcome, User!\nUID: $uid'),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                InitialsAvatar(name: displayName, size: 72),
+                const SizedBox(height: 12),
+                Text(
+                  displayName == null || displayName.isEmpty
+                      ? 'Welcome, User!'
+                      : 'Welcome, $displayName!',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(fontSize: 18),
+                ),
+                const SizedBox(height: 8),
+                SelectableText('UID: $uid'),
+                const SizedBox(height: 8),
+                ElevatedButton.icon(
+                  icon: const Icon(Icons.copy),
+                  label: const Text('Copy UID'),
+                  onPressed: () async {
+                    final messenger = ScaffoldMessenger.of(context);
+                    await Clipboard.setData(ClipboardData(text: uid));
+                    if (!mounted) return;
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('UID copied to clipboard')),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         );
       },

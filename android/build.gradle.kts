@@ -2,7 +2,7 @@ plugins {
     // Remove version numbers - they're defined in settings.gradle
     id("com.android.application") apply false
     id("org.jetbrains.kotlin.android") apply false
-    id("com.google.gms.google-services") apply false
+    // com.google.gms.google-services plugin removed
 }
 
 allprojects {
