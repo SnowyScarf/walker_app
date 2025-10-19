@@ -1,14 +1,18 @@
 plugins {
     id("com.android.application")
-    id("kotlin-android")
-    id("com.google.gms.google-services") // ✅ Firebase plugin
     id("dev.flutter.flutter-gradle-plugin")
+    id("org.jetbrains.kotlin.android")
+    id("com.google.gms.google-services") // ✅ Firebase plugin
 }
 
 android {
     namespace = "com.example.walker_app"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
+
+        lintOptions {
+            isCheckReleaseBuilds = false
+        }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
@@ -17,6 +21,11 @@ android {
 
     kotlinOptions {
         jvmTarget = JavaVersion.VERSION_11.toString()
+        freeCompilerArgs = listOf("-Xjvm-default=all")
+    }
+
+    sourceSets {
+        getByName("main").java.srcDirs("src/main/kotlin")
     }
 
     defaultConfig {
@@ -48,4 +57,10 @@ dependencies {
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
     // You can add more here as needed (e.g., storage, functions, etc.)
+
+        // Note: Flutter plugins are added automatically by the Flutter tooling.
+
+    // Explicit Flutter embedding for Kotlin compilation (debug)
+    implementation("io.flutter:flutter_embedding_debug:1.0.0-d2913632a4578ee4d0b8b1c4a69888c8a0672c4b")
+
 }
