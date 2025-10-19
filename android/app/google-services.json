@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "453241228369",
+    "project_id": "aidkirya",
+    "storage_bucket": "aidkirya.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:453241228369:android:2426163b4ce84d11283c70",
+        "android_client_info": {
+          "package_name": "com.example.walker_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNh7mWO8EYFTEF5DNOubAHg1OA1saDGVo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:453241228369:android:3f574b17f597b6b1283c70",
+        "android_client_info": {
+          "package_name": "com.walker.aidkriya"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNh7mWO8EYFTEF5DNOubAHg1OA1saDGVo"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
